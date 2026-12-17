@@ -4,7 +4,7 @@ A responsive campus ride and cab share board for Bennett University students. Po
 
 Built as a Web Development mini-project (course 2026FSWD100) with **HTML5, CSS3 and JavaScript** only: no frameworks, no build step.
 
-**Live demo:** https://github-beast.github.io/CommuteMate/ *(works once GitHub Pages is switched on for this repository)*
+
 
 ![CommuteMate home page on desktop](screenshots/home.png)
 
