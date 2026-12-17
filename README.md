@@ -6,7 +6,7 @@ Built as a Web Development mini-project (course 2026FSWD100) with **HTML5, CSS3 
 
 
 
-![CommuteMate home page on desktop](screenshots/home.png)
+![CommuteMate home page on desktop](home.png)
 
 ## Features
 
@@ -38,7 +38,7 @@ CommuteMate/
 
 ## Mobile view
 
-![CommuteMate on a 375 px screen](screenshots/mobile.png)
+![CommuteMate on a 375 px screen](mobile.png)
 
 ## Limitations
 
