@@ -46,6 +46,8 @@
             autocomplete="off"
           />
           <datalist id="searchMapSuggestions"></datalist>
+          <button type="button" id="locateSearchBtn" class="btn-locate" title="Use my live location to improve search results">Use my location</button>
+
 
           <select id="categoryFilter">
             <option value="All">All Destinations</option>
@@ -89,6 +91,9 @@
               placeholder="e.g., Gate 1 / C-Block"
               required
             />
+            <button type="button" id="locatePickupBtn" class="btn-locate">Use my current location</button>
+            <p id="locateStatus" class="locate-status" role="status" aria-live="polite"></p>
+
           </div>
 
           <!-- Flexible Destination Zone (Pick preset OR type any custom zone) -->

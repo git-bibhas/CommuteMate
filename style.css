@@ -339,3 +339,19 @@ footer {
     font-size: 0.9rem;
   }
 }
+/* Live location buttons */
+.btn-locate {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e3a8a;
+  background: #dbeafe;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-locate:hover { background: #bfdbfe; }
+.btn-locate:disabled { opacity: 0.6; cursor: wait; }
+.filter-controls .btn-locate { margin-top: 0; }
+.locate-status { margin-top: 0.4rem; font-size: 0.85rem; color: #64748b; min-height: 1.2em; }
