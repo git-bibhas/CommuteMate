@@ -121,9 +121,16 @@ function setupLocateButtons() {
 
   pickupBtn.addEventListener("click", () =>
     locate(pickupBtn, async ({ lat, lon }) => {
-      const place = await reverseGeocode(lat, lon);
+      let place = "";
+      try {
+        place = await reverseGeocode(lat, lon);
+      } catch (e) {
+        place = "";
+      }
       pickupInput.value = place || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
-      statusEl.textContent = "Pickup set from your live location.";
+      statusEl.textContent = place
+        ? "Pickup set from your live location."
+        : "Got your coordinates, but could not look up the place name.";
     })
   );
 }
