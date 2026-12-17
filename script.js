@@ -57,6 +57,139 @@ const STANDARD_ZONES = [
   "Airport / Railway"
 ];
 
+// Defaults to Bennett University; replaced by the user's live position when granted
+let userCoords = { lat: 28.4506, lon: 77.5842 };
+
+function getLivePosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Geolocation is not supported by this browser."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 60000
+    });
+  });
+}
+
+async function reverseGeocode(lat, lon) {
+  const response = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`);
+  const data = await response.json();
+  const props = data.features && data.features[0] && data.features[0].properties;
+  if (!props) return "";
+  const parts = [props.name, props.street, props.district || props.city].filter(Boolean);
+  return [...new Set(parts)].join(", ");
+}
+
+function geoErrorMessage(err) {
+  if (err && err.code === 1) return "Location permission denied. Allow access in your browser settings.";
+  if (err && err.code === 3) return "Location request timed out. Try again.";
+  return (err && err.message) || "Could not get your location.";
+}
+
+function setupLocateButtons() {
+  const statusEl = document.getElementById("locateStatus");
+  const searchBtn = document.getElementById("locateSearchBtn");
+  const pickupBtn = document.getElementById("locatePickupBtn");
+  const pickupInput = document.getElementById("hostelBlock");
+
+  async function locate(button, onResolved) {
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = "Locating...";
+    statusEl.textContent = "";
+    try {
+      const pos = await getLivePosition();
+      userCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      await onResolved(userCoords);
+    } catch (err) {
+      statusEl.textContent = geoErrorMessage(err);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
+  searchBtn.addEventListener("click", () =>
+    locate(searchBtn, async () => {
+      statusEl.textContent = "Search suggestions now prioritise places near you.";
+      searchInput.focus();
+    })
+  );
+
+  pickupBtn.addEventListener("click", () =>
+    locate(pickupBtn, async ({ lat, lon }) => {
+      let place = "";
+      try {
+        place = await reverseGeocode(lat, lon);
+      } catch (e) {
+        place = "";
+      }
+      pickupInput.value = place || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      statusEl.textContent = place
+        ? "Pickup set from your live location."
+        : "Got your coordinates, but could not look up the place name.";
+    })
+  );
+}
+
+const suggestionCoords = new Map();
+
+function setupDropMapPicker() {
+  const toggleBtn = document.getElementById("toggleMapBtn");
+  const wrap = document.getElementById("dropMapWrap");
+  const dropInput = document.getElementById("exactDrop");
+  let map = null;
+  let marker = null;
+
+  function placeMarker(lat, lon, pan) {
+    if (!marker) {
+      marker = L.marker([lat, lon]).addTo(map);
+    } else {
+      marker.setLatLng([lat, lon]);
+    }
+    if (pan) map.setView([lat, lon], 16);
+  }
+
+  function initMap() {
+    map = L.map("dropMap").setView([userCoords.lat, userCoords.lon], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    map.on("click", async (e) => {
+      const { lat, lng } = e.latlng;
+      placeMarker(lat, lng, false);
+      dropInput.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      try {
+        const place = await reverseGeocode(lat, lng);
+        if (place) dropInput.value = place;
+      } catch (err) {
+        console.error("Reverse geocode failed:", err);
+      }
+    });
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    const opening = wrap.hidden;
+    wrap.hidden = !opening;
+    toggleBtn.setAttribute("aria-expanded", String(opening));
+    toggleBtn.textContent = opening ? "Hide map" : "Pick on map";
+    if (opening) {
+      if (!map) initMap();
+      setTimeout(() => map.invalidateSize(), 0);
+    }
+  });
+
+  dropInput.addEventListener("change", () => {
+    const coords = suggestionCoords.get(dropInput.value);
+    if (coords && map) placeMarker(coords.lat, coords.lon, true);
+  });
+}
+
 function saveRides() {
   localStorage.setItem("commuteMateRides", JSON.stringify(rides));
 }
@@ -83,7 +216,7 @@ function setupFreeMapAutocomplete(inputId, datalistId, onInputCallback) {
     debounceTimer = setTimeout(async () => {
       try {
         // Biased toward Bennett University coordinates (lat: 28.4506, lon: 77.5842)
-        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=28.4506&lon=77.5842&limit=6`;
+        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=${userCoords.lat}&lon=${userCoords.lon}&limit=6`;
         const response = await fetch(url);
         const data = await response.json();
 
@@ -98,6 +231,8 @@ function setupFreeMapAutocomplete(inputId, datalistId, onInputCallback) {
           const label = area && name !== area ? `${name}, ${area}` : name;
 
           if (label) {
+            const [lon, lat] = feature.geometry.coordinates;
+            suggestionCoords.set(label, { lat, lon });
             const option = document.createElement("option");
             option.value = label;
             datalist.appendChild(option);
@@ -242,6 +377,8 @@ rideForm.addEventListener("submit", (e) => {
 setupFreeMapAutocomplete("searchInput", "searchMapSuggestions", renderRides);
 setupFreeMapAutocomplete("exactDrop", "dropMapSuggestions", null);
 categoryFilter.addEventListener("change", renderRides);
+setupLocateButtons();
+setupDropMapPicker();
 
 // Initial render
 renderRides();
