@@ -355,3 +355,14 @@ footer {
 .btn-locate:disabled { opacity: 0.6; cursor: wait; }
 .filter-controls .btn-locate { margin-top: 0; }
 .locate-status { margin-top: 0.4rem; font-size: 0.85rem; color: #64748b; min-height: 1.2em; }
+
+.map-wrap { margin-top: 0.75rem; }
+.map-wrap[hidden] { display: none; }
+.drop-map {
+  height: 280px;
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 0;
+}

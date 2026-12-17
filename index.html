@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CommuteMate | Campus Ride & Cab Share Board</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -128,6 +129,11 @@
               required
             />
             <datalist id="dropMapSuggestions"></datalist>
+            <button type="button" id="toggleMapBtn" class="btn-locate" aria-expanded="false" aria-controls="dropMapWrap">Pick on map</button>
+            <div id="dropMapWrap" class="map-wrap" hidden>
+              <div id="dropMap" class="drop-map" role="application" aria-label="Map to choose your drop location"></div>
+              <p class="locate-status">Click anywhere on the map to set the drop location, or search above and the map will jump there.</p>
+            </div>
           </div>
 
           <div class="form-group">
@@ -192,6 +198,7 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

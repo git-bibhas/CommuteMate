@@ -135,6 +135,61 @@ function setupLocateButtons() {
   );
 }
 
+const suggestionCoords = new Map();
+
+function setupDropMapPicker() {
+  const toggleBtn = document.getElementById("toggleMapBtn");
+  const wrap = document.getElementById("dropMapWrap");
+  const dropInput = document.getElementById("exactDrop");
+  let map = null;
+  let marker = null;
+
+  function placeMarker(lat, lon, pan) {
+    if (!marker) {
+      marker = L.marker([lat, lon]).addTo(map);
+    } else {
+      marker.setLatLng([lat, lon]);
+    }
+    if (pan) map.setView([lat, lon], 16);
+  }
+
+  function initMap() {
+    map = L.map("dropMap").setView([userCoords.lat, userCoords.lon], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    map.on("click", async (e) => {
+      const { lat, lng } = e.latlng;
+      placeMarker(lat, lng, false);
+      dropInput.value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      try {
+        const place = await reverseGeocode(lat, lng);
+        if (place) dropInput.value = place;
+      } catch (err) {
+        console.error("Reverse geocode failed:", err);
+      }
+    });
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    const opening = wrap.hidden;
+    wrap.hidden = !opening;
+    toggleBtn.setAttribute("aria-expanded", String(opening));
+    toggleBtn.textContent = opening ? "Hide map" : "Pick on map";
+    if (opening) {
+      if (!map) initMap();
+      setTimeout(() => map.invalidateSize(), 0);
+    }
+  });
+
+  dropInput.addEventListener("change", () => {
+    const coords = suggestionCoords.get(dropInput.value);
+    if (coords && map) placeMarker(coords.lat, coords.lon, true);
+  });
+}
+
 function saveRides() {
   localStorage.setItem("commuteMateRides", JSON.stringify(rides));
 }
@@ -176,6 +231,8 @@ function setupFreeMapAutocomplete(inputId, datalistId, onInputCallback) {
           const label = area && name !== area ? `${name}, ${area}` : name;
 
           if (label) {
+            const [lon, lat] = feature.geometry.coordinates;
+            suggestionCoords.set(label, { lat, lon });
             const option = document.createElement("option");
             option.value = label;
             datalist.appendChild(option);
@@ -321,6 +378,7 @@ setupFreeMapAutocomplete("searchInput", "searchMapSuggestions", renderRides);
 setupFreeMapAutocomplete("exactDrop", "dropMapSuggestions", null);
 categoryFilter.addEventListener("change", renderRides);
 setupLocateButtons();
+setupDropMapPicker();
 
 // Initial render
 renderRides();
