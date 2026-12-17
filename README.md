@@ -55,13 +55,3 @@ This is a front-end prototype, not a production service.
 
 Shared database, Bennett email login, real-time seat updates, ride cancellation and expiry, notifications, a collapsible mobile menu, and UPI-based fare splitting.
 
-## Team
-
-| Member | Enrollment No. | Focus |
-|---|---|---|
-| Bibhas Bhattacharjee (team leader) | S26CSEU0682 | UI/UX, HTML and CSS |
-| Darsh Jha | S26CSEU0733 | JavaScript and documentation |
-| [Name] | [Enrollment No.] | [Focus] |
-| [Name] | [Enrollment No.] | [Focus] |
-
-Web Development course, School of Computer Science Engineering and Technology, Bennett University, Greater Noida. Submitted to Dr. Himanshu Sharma.
