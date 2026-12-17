@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommuteMate | Campus Ride & Cab Share Board</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="logo">🚕 Commute<span>Mate</span></div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#rides">Find a Ride</a></li>
+          <li><a href="#post-ride">Post a Ride</a></li>
+          <li><a href="#about">How It Works</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>Split Your Campus Cab & Auto Fares</h1>
+      <p>Find co-passengers heading from Bennett University to Pari Chowk, Knowledge Park II, or Delhi NCR.</p>
+      <a href="#rides" class="btn btn-primary">Browse Active Rides</a>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Filter & Search Controls -->
+    <section id="rides" class="rides-section">
+      <div class="section-header">
+        <h2>Available Campus Rides</h2>
+        <div class="filter-controls">
+          <!-- Active Live Map Search Input (Searches destinations, blocks, or any rider name) -->
+          <input
+            type="text"
+            id="searchInput"
+            list="searchMapSuggestions"
+            placeholder="Search any map destination, block, or rider..."
+            autocomplete="off"
+          />
+          <datalist id="searchMapSuggestions"></datalist>
+
+          <select id="categoryFilter">
+            <option value="All">All Destinations</option>
+            <option value="Pari Chowk">Pari Chowk</option>
+            <option value="Metro Station">Knowledge Park II Metro</option>
+            <option value="Noida / Delhi">Noida / Delhi NCR</option>
+            <option value="Airport / Railway">Airport / Railway Station</option>
+            <option value="Custom">Custom / Other Location</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dynamic Ride Cards Grid -->
+      <div id="ridesGrid" class="rides-grid"></div>
+    </section>
+
+    <!-- Post a Ride Form -->
+    <section id="post-ride" class="form-section">
+      <h2>Post a New Ride Share</h2>
+      <p class="subtitle">Share your cab or auto details so other students can split the cost.</p>
+
+      <form id="rideForm" novalidate>
+        <div class="form-grid">
+          <!-- Unlimited Custom Rider Name -->
+          <div class="form-group">
+            <label for="studentName">Your Name *</label>
+            <input
+              type="text"
+              id="studentName"
+              placeholder="Enter any name (e.g., Rohan Sharma)"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="hostelBlock">Pickup Point / Block *</label>
+            <input
+              type="text"
+              id="hostelBlock"
+              placeholder="e.g., Gate 1 / C-Block"
+              required
+            />
+          </div>
+
+          <!-- Flexible Destination Zone (Pick preset OR type any custom zone) -->
+          <div class="form-group">
+            <label for="destinationCategory">Destination Zone *</label>
+            <input
+              type="text"
+              id="destinationCategory"
+              list="zoneOptions"
+              placeholder="Select or type any zone..."
+              required
+            />
+            <datalist id="zoneOptions">
+              <option value="Pari Chowk"></option>
+              <option value="Metro Station"></option>
+              <option value="Noida / Delhi"></option>
+              <option value="Airport / Railway"></option>
+              <option value="Alpha / Beta / Gamma Sector"></option>
+              <option value="Gaur City / Greater Noida West"></option>
+            </datalist>
+          </div>
+
+          <!-- Free Live Map Autocomplete Drop Location -->
+          <div class="form-group">
+            <label for="exactDrop">Exact Drop Location *</label>
+            <input
+              type="text"
+              id="exactDrop"
+              list="dropMapSuggestions"
+              placeholder="Type to search map places (e.g., Botanical Garden)..."
+              autocomplete="off"
+              required
+            />
+            <datalist id="dropMapSuggestions"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="departureTime">Departure Time *</label>
+            <input type="time" id="departureTime" required />
+          </div>
+
+          <div class="form-group">
+            <label for="vehicleType">Vehicle Type *</label>
+            <select id="vehicleType" required>
+              <option value="Auto">Shared Auto</option>
+              <option value="Cab">Cab / Sedan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="totalFare">Estimated Total Fare (₹) *</label>
+            <input type="number" id="totalFare" min="20" placeholder="e.g., 120" required />
+          </div>
+
+          <div class="form-group">
+            <label for="seatsAvailable">Open Seats (1–4) *</label>
+            <input type="number" id="seatsAvailable" min="1" max="4" value="2" required />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="contactInfo">Bennett Email or Phone *</label>
+            <input type="text" id="contactInfo" placeholder="e.g., s26cseu0000@bennett.edu.in" required />
+          </div>
+        </div>
+
+        <p id="farePreview" class="fare-preview">Estimated split per person: ₹0</p>
+        <p id="formMessage" class="form-message"></p>
+
+        <button type="submit" class="btn btn-primary">Publish Ride</button>
+      </form>
+    </section>
+
+    <!-- How It Works -->
+    <section id="about" class="about-section">
+      <h2>How CommuteMate Works</h2>
+      <div class="steps-grid">
+        <article class="step-card">
+          <h3>1. Filter Rides</h3>
+          <p>Search active trips by live map destination, zone, or rider name before booking an empty cab.</p>
+        </article>
+        <article class="step-card">
+          <h3>2. Claim a Seat</h3>
+          <p>Click "Join Ride" to reserve an open seat and view the rider's campus contact info.</p>
+        </article>
+        <article class="step-card">
+          <h3>3. Split & Save</h3>
+          <p>Automatically calculate per-head fare splits and travel safely with fellow students.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>CommuteMate — Web Development Mini-Project (2026FSWD100) | Bennett University</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
